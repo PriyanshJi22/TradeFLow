@@ -1,0 +1,10 @@
+# Java build outputs
+out/
+*.class
+
+# IDE/editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store

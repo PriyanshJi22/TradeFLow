@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stock Trading Simulation System - Trade virtual stocks on the Indian market (NSE/BSE) with real-time price simulation, portfolio tracking, and market analytics.">
+    <title>TradeFlow — Stock Trading Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="loader-logo">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                    <defs>
+                        <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#a855f7" />
+                            <stop offset="50%" style="stop-color:#6366f1" />
+                            <stop offset="100%" style="stop-color:#06b6d4" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M10 45 L20 25 L30 35 L40 15 L50 30" stroke="url(#logo-grad)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="10" cy="45" r="3" fill="#a855f7"/>
+                    <circle cx="20" cy="25" r="3" fill="#8b5cf6"/>
+                    <circle cx="30" cy="35" r="3" fill="#6366f1"/>
+                    <circle cx="40" cy="15" r="3" fill="#3b82f6"/>
+                    <circle cx="50" cy="30" r="3" fill="#06b6d4"/>
+                </svg>
+            </div>
+            <h2 class="loader-title">TradeFlow</h2>
+            <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+            <p class="loader-text">Initializing market data...</p>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app" class="hidden">
+        <!-- Ambient Background Effects -->
+        <div class="ambient-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+            <div class="grid-bg"></div>
+        </div>
+
+        <!-- Navigation -->
+        <nav id="main-nav" class="navbar">
+            <div class="nav-brand">
+                <div class="nav-logo">
+                    <svg width="32" height="32" viewBox="0 0 60 60" fill="none">
+                        <defs>
+                            <linearGradient id="nav-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#a855f7" />
+                                <stop offset="100%" style="stop-color:#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M10 45 L20 25 L30 35 L40 15 L50 30" stroke="url(#nav-logo-grad)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="nav-title">TradeFlow</span>
+                <span class="nav-badge">SIMULATOR</span>
+                <div class="nav-divider"></div>
+                <span class="nav-dev">by Priyansh Dhingra</span>
+            </div>
+            <div class="nav-links">
+                <button id="nav-dashboard" class="nav-link active" data-view="dashboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Dashboard
+                </button>
+                <button id="nav-market" class="nav-link" data-view="market">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Market
+                </button>
+                <button id="nav-portfolio" class="nav-link" data-view="portfolio">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4Z"/></svg>
+                    Portfolio
+                </button>
+                <button id="nav-history" class="nav-link" data-view="history">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    History
+                </button>
+            </div>
+            <div class="nav-status">
+                <div class="status-dot" id="market-status-dot"></div>
+                <span id="market-status-text">Market Open</span>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main id="main-content">
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view active">
+                <!-- Market Summary Cards -->
+                <div class="section-header">
+                    <h1>Market Dashboard</h1>
+                    <p class="subtitle">NSE/BSE Real-time stock trading simulation</p>
+                </div>
+
+                <!-- Portfolio Overview Cards -->
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card stat-card-primary" id="stat-total-value">
+                        <div class="stat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Portfolio Value</span>
+                            <span class="stat-value" id="portfolio-value">₹10,00,000.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card-accent" id="stat-pnl">
+                        <div class="stat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Profit / Loss</span>
+                            <span class="stat-value" id="portfolio-pnl">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="stat-cash">
+                        <div class="stat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Cash Available</span>
+                            <span class="stat-value" id="portfolio-cash">₹10,00,000.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="stat-holdings">
+                        <div class="stat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Holdings</span>
+                            <span class="stat-value" id="portfolio-holdings-count">0 stocks</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Movers -->
+                <div class="two-col-grid">
+                    <div class="panel" id="top-gainers-panel">
+                        <div class="panel-header">
+                            <h2>🔥 Top Gainers</h2>
+                            <span class="badge badge-green">Bullish</span>
+                        </div>
+                        <div class="panel-body" id="top-gainers-list">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                    <div class="panel" id="top-losers-panel">
+                        <div class="panel-header">
+                            <h2>📉 Top Losers</h2>
+                            <span class="badge badge-red">Bearish</span>
+                        </div>
+                        <div class="panel-body" id="top-losers-list">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Trade Section -->
+                <div class="panel" id="quick-trade-panel">
+                    <div class="panel-header">
+                        <h2>⚡ Quick Trade</h2>
+                        <span class="badge badge-purple">Instant</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="trade-form">
+                            <div class="trade-form-group">
+                                <label for="trade-symbol">Stock Symbol</label>
+                                <input type="text" id="trade-symbol" placeholder="e.g. RELIANCE, TCS" autocomplete="off">
+                                <div class="stock-suggestions" id="stock-suggestions"></div>
+                            </div>
+                            <div class="trade-form-group">
+                                <label for="trade-quantity">Quantity</label>
+                                <input type="number" id="trade-quantity" placeholder="Number of shares" min="1" value="1">
+                            </div>
+                            <div class="trade-form-group">
+                                <label>Estimated Cost</label>
+                                <div class="trade-estimate" id="trade-estimate">—</div>
+                            </div>
+                            <div class="trade-actions">
+                                <button id="btn-buy" class="btn btn-buy">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                                    Buy
+                                </button>
+                                <button id="btn-sell" class="btn btn-sell">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                                    Sell
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Market View -->
+            <section id="view-market" class="view">
+                <div class="section-header">
+                    <h1>Live Market</h1>
+                    <p class="subtitle">Real-time prices updating every 2 seconds</p>
+                </div>
+
+                <!-- Sector Filter -->
+                <div class="filter-bar" id="sector-filter">
+                    <button class="filter-btn active" data-sector="all">All Sectors</button>
+                    <button class="filter-btn" data-sector="IT">IT</button>
+                    <button class="filter-btn" data-sector="Banking">Banking</button>
+                    <button class="filter-btn" data-sector="Finance">Finance</button>
+                    <button class="filter-btn" data-sector="Insurance">Insurance</button>
+                    <button class="filter-btn" data-sector="Conglomerate">Conglomerate</button>
+                    <button class="filter-btn" data-sector="Industrial">Industrial</button>
+                    <button class="filter-btn" data-sector="Pharma">Pharma</button>
+                    <button class="filter-btn" data-sector="Healthcare">Healthcare</button>
+                    <button class="filter-btn" data-sector="Auto">Auto</button>
+                    <button class="filter-btn" data-sector="FMCG">FMCG</button>
+                    <button class="filter-btn" data-sector="Consumer Goods">Consumer Goods</button>
+                    <button class="filter-btn" data-sector="Energy">Energy</button>
+                    <button class="filter-btn" data-sector="Telecom">Telecom</button>
+                    <button class="filter-btn" data-sector="Aviation">Aviation</button>
+                    <button class="filter-btn" data-sector="Infrastructure">Infrastructure</button>
+                    <button class="filter-btn" data-sector="Metals">Metals</button>
+                    <button class="filter-btn" data-sector="Chemicals">Chemicals</button>
+                </div>
+
+                <!-- Search -->
+                <div class="search-bar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="stock-search" placeholder="Search stocks by name or symbol...">
+                </div>
+
+                <!-- Stocks Grid -->
+                <div class="stocks-grid" id="stocks-grid">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Portfolio View -->
+            <section id="view-portfolio" class="view">
+                <div class="section-header">
+                    <h1>My Portfolio</h1>
+                    <p class="subtitle">Track your investments and performance</p>
+                </div>
+
+                <div class="portfolio-summary" id="portfolio-summary">
+                    <div class="portfolio-chart-card">
+                        <canvas id="portfolio-chart" width="500" height="250"></canvas>
+                    </div>
+                    <div class="portfolio-stats-card">
+                        <div class="portfolio-stat">
+                            <span class="ps-label">Total Value</span>
+                            <span class="ps-value" id="ps-total-value">₹10,00,000.00</span>
+                        </div>
+                        <div class="portfolio-stat">
+                            <span class="ps-label">Cash Balance</span>
+                            <span class="ps-value" id="ps-cash">₹10,00,000.00</span>
+                        </div>
+                        <div class="portfolio-stat">
+                            <span class="ps-label">Invested</span>
+                            <span class="ps-value" id="ps-invested">₹0.00</span>
+                        </div>
+                        <div class="portfolio-stat">
+                            <span class="ps-label">P&L</span>
+                            <span class="ps-value" id="ps-pnl">₹0.00</span>
+                        </div>
+                        <div class="portfolio-stat">
+                            <span class="ps-label">P&L %</span>
+                            <span class="ps-value" id="ps-pnl-pct">0.00%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" id="holdings-panel">
+                    <div class="panel-header">
+                        <h2>📊 Current Holdings</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="holdings-table-wrap">
+                            <table class="holdings-table" id="holdings-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Qty</th>
+                                        <th>Avg Price</th>
+                                        <th>Current</th>
+                                        <th>Value</th>
+                                        <th>P&L</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="holdings-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="empty-holdings" style="display:none;">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4Z"/></svg>
+                                <h3>No holdings yet</h3>
+                                <p>Start trading to build your portfolio!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transaction History View -->
+            <section id="view-history" class="view">
+                <div class="section-header">
+                    <h1>Transaction History</h1>
+                    <p class="subtitle">Complete record of all your trades</p>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-body">
+                        <div class="holdings-table-wrap">
+                            <table class="holdings-table" id="transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Type</th>
+                                        <th>Symbol</th>
+                                        <th>Qty</th>
+                                        <th>Price</th>
+                                        <th>Total</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-tbody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="empty-transactions">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <h3>No transactions yet</h3>
+                                <p>Your trading history will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Trade Modal -->
+        <div class="modal-overlay" id="trade-modal-overlay">
+            <div class="modal" id="trade-modal">
+                <button class="modal-close" id="modal-close">&times;</button>
+                <div class="modal-header">
+                    <h2 id="modal-title">Trade Stock</h2>
+                    <div class="modal-stock-info">
+                        <span class="modal-symbol" id="modal-symbol">AAPL</span>
+                        <span class="modal-price" id="modal-price">$178.72</span>
+                        <span class="modal-change" id="modal-change">+0.55%</span>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-chart-container">
+                        <canvas id="modal-chart" width="450" height="200"></canvas>
+                    </div>
+                    <div class="modal-details">
+                        <div class="detail-row"><span>Open</span><span id="modal-open">—</span></div>
+                        <div class="detail-row"><span>Day High</span><span id="modal-high">—</span></div>
+                        <div class="detail-row"><span>Day Low</span><span id="modal-low">—</span></div>
+                        <div class="detail-row"><span>Volume</span><span id="modal-volume">—</span></div>
+                        <div class="detail-row"><span>Market Cap</span><span id="modal-mcap">—</span></div>
+                        <div class="detail-row"><span>Sector</span><span id="modal-sector">—</span></div>
+                    </div>
+                    <div class="modal-trade-form">
+                        <div class="trade-form-group">
+                            <label for="modal-quantity">Quantity</label>
+                            <input type="number" id="modal-quantity" min="1" value="1">
+                        </div>
+                        <div class="trade-form-group">
+                            <label>Estimated Total</label>
+                            <div class="trade-estimate" id="modal-estimate">—</div>
+                        </div>
+                        <div class="trade-actions">
+                            <button id="modal-buy" class="btn btn-buy">Buy</button>
+                            <button id="modal-sell" class="btn btn-sell">Sell</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span class="footer-brand">TradeFlow</span>
+                    <span class="footer-copy">&copy; 2026 Indian Stock Simulator</span>
+                </div>
+                <div class="footer-center">
+                    <span class="footer-dev">Developed with ❤️ by <span class="dev-name">Priyansh Dhingra</span></span>
+                </div>
+                <div class="footer-right">
+                    <div class="footer-status">
+                        <div class="status-pulse"></div>
+                        <span>Real-time Data Active</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
